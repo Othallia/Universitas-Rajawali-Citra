@@ -1,0 +1,63 @@
+@startuml
+title KP02 — Melihat Hasil Tracer Study
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+|Kaprodi|
+start
+:Buka Sistem Monitoring Prodi;
+|Sistem|
+:Menampilkan Dashboard;
+|Kaprodi|
+:Pilih "Tracer Study";
+:Pilih angkatan atau periode kelulusan;
+|Sistem|
+:Meminta data tracer sesuai filter;
+|Database|
+:Mengambil data alumni, pekerjaan,\nstudi lanjut, dan tempat kerja;
+:Mengirim data tracer ke sistem;
+|Sistem|
+:Menghitung hasil pekerjaan;
+:Menampilkan hasil pekerjaan:\nrata-rata masa tunggu kerja,\nbidang terbanyak, jenis pekerjaan,\ndan sebaran gaji pertama;
+:Menghitung hasil studi lanjut;
+:Menampilkan hasil studi lanjut:\njumlah alumni S2 dan\nrata-rata masa tunggu S2;
+:Menampilkan ringkasan tracer study;
+|Kaprodi|
+if (Jalur penelusuran?) then (Daftar alumni)
+  :Buka Daftar Alumni;
+  :Cari dan pilih alumni;
+  |Sistem|
+  :Meminta profil alumni;
+  |Database|
+  :Mengambil identitas, pekerjaan,\ndan studi lanjut alumni;
+  :Mengirim detail ke sistem;
+  |Sistem|
+  :Menampilkan profil alumni;
+else (Daftar tempat kerja)
+  :Buka Daftar Tempat Kerja;
+  |Sistem|
+  :Menampilkan institusi dan\nalumni yang bekerja;
+  |Kaprodi|
+  :Pilih alumni pada institusi;
+  |Sistem|
+  :Meminta profil alumni;
+  |Database|
+  :Mengirim detail alumni ke sistem;
+  |Sistem|
+  :Menampilkan profil alumni;
+endif
+if (Ada data pekerjaan?) then (Ya)
+  :Menampilkan panel Informasi Pekerjaan;
+else (Tidak)
+  :Menampilkan "Belum ada data pekerjaan";
+endif
+if (Ada data studi lanjut?) then (Ya)
+  :Menampilkan panel Informasi Studi Lanjut;
+else (Tidak)
+  :Menampilkan "Belum ada data studi lanjut";
+endif
+|Kaprodi|
+:Menggunakan hasil pekerjaan dan\nstudi lanjut untuk evaluasi prodi;
+stop
+@enduml

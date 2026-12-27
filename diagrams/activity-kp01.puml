@@ -1,0 +1,69 @@
+@startuml
+title KP01 — Memantau Potensi Kelulusan Tepat Waktu
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+|Kaprodi|
+start
+:Buka Sistem Monitoring Prodi;
+|Sistem|
+:Menampilkan Dashboard;
+|Kaprodi|
+:Pilih "Potensi Kelulusan Tepat Waktu";
+:Pilih angkatan dan/atau status;
+|Sistem|
+:Meminta data mahasiswa sesuai filter;
+|Database|
+:Mengambil profil, status yudisium,\nsemester, transkrip, dan skripsi;
+:Mengirim data mahasiswa ke sistem;
+|Sistem|
+:Mengklasifikasikan setiap mahasiswa;
+if (Sudah yudisium?) then (Ya)
+  if (Masa studi <= 48 bulan?) then (Ya)
+    :Memberi status final\n"Lulus tepat waktu";
+  else (Tidak)
+    :Memberi status final\n"Tidak lulus tepat waktu";
+  endif
+else (Tidak)
+  :Mengevaluasi sejak semester 1:\nkelengkapan data/nilai, E, D, IPK,\ndan lintasan SKS menuju 48 bulan;
+  if (Data cukup untuk dinilai?) then (Tidak)
+    :Memberi status monitoring\n"Belum dinilai";
+  else (Ya)
+    if (Ada indikator masalah?) then (Ya)
+      :Memberi status monitoring\n"Berisiko";
+    else (Tidak)
+      if (Semester 1?) then (Ya)
+        :Memberi status monitoring\n"Aman";
+      else (Semester 2–8)
+        :Memberi status monitoring\n"On track";
+      endif
+    endif
+  endif
+  if (Semester > 8?) then (Ya)
+    :Memberi hasil terhadap target\n"Tidak lulus tepat waktu";
+  endif
+endif
+:Menghitung jumlah berisiko,\naman/on track, dan data belum cukup;
+:Menampilkan daftar berisiko sebagai default;
+|Kaprodi|
+:Pilih mahasiswa yang perlu ditinjau;
+|Sistem|
+:Meminta detail mahasiswa;
+|Database|
+:Mengambil profil, transkrip,\ndan data skripsi/bimbingan;
+:Mengirim detail ke sistem;
+|Sistem|
+:Menampilkan profil, alasan risiko,\ndan evaluasi akademik;
+if (Memenuhi tahap skripsi?) then (Ya)
+  if (Sudah memiliki judul skripsi?) then (Ya)
+    :Menampilkan judul, lama pengerjaan,\nfrekuensi, dan riwayat bimbingan;
+  else (Tidak)
+    :Menampilkan keterangan\n"Belum memiliki judul";
+  endif
+endif
+|Kaprodi|
+:Meninjau faktor risiko;
+:Menentukan prioritas pembinaan\natau konfirmasi data akademik;
+stop
+@enduml

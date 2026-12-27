@@ -1,0 +1,10 @@
+{
+  "description": "Enables program heads to analyze alumni tracer study data with interactive dashboards, alumni profiles, and workplace insights for informed program improvements.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

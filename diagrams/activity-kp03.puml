@@ -1,0 +1,76 @@
+@startuml
+title KP03 — Memantau Potensi Ketuntasan Studi
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+|Kaprodi|
+start
+:Buka Sistem Monitoring Prodi;
+|Sistem|
+:Menampilkan Dashboard;
+|Kaprodi|
+:Pilih "Ketuntasan Studi";
+:Pilih angkatan;
+|Sistem|
+:Meminta mahasiswa dengan masa studi\n> 48 bulan dan < 84 bulan;
+|Database|
+:Mengambil profil, semester, transkrip,\npresensi, dan skripsi;
+:Mengirim data mahasiswa ke sistem;
+|Sistem|
+:Mengklasifikasikan setiap mahasiswa;
+if (Sudah yudisium?) then (Ya)
+  if (Masa studi < 84 bulan?) then (Ya)
+    :Memberi status final "Tuntas studi";
+  else (Tidak)
+    :Memberi status final "Tidak tuntas studi";
+  endif
+else (Belum)
+  :Menghitung sisa SKS dan\nsisa semester menuju 84 bulan;
+  if (Sisa SKS <= sisa semester x 24?) then (Ya)
+    :Memeriksa kriteria on track;
+    if (Memenuhi seluruh kriteria?) then (Ya)
+      :Memberi status "Berpotensi tuntas";
+    else (Tidak)
+      :Memberi status\n"Berpotensi tidak tuntas";
+    endif
+  else (Tidak)
+    :Memberi status "Tidak mungkin tuntas";
+    note right
+      Beban SKS tersisa tidak dapat
+      ditempuh sebelum batas 84 bulan.
+    end note
+  endif
+endif
+if (Tidak mungkin tuntas\natau sisa waktu <= 12 bulan?) then (Ya)
+  :Memberi label "Urgensi tinggi";
+else (Tidak)
+  if (Berpotensi tidak tuntas\natau sisa waktu <= 24 bulan?) then (Ya)
+    :Memberi label "Urgensi sedang";
+  else (Tidak)
+    :Memberi label "Urgensi normal";
+  endif
+endif
+:Mengurutkan mahasiswa berdasarkan urgensi;
+:Menampilkan ringkasan, durasi dalam bulan,\nlabel urgensi, dan daftar mahasiswa;
+|Kaprodi|
+:Pilih mahasiswa;
+|Sistem|
+:Meminta detail mahasiswa;
+|Database|
+:Mengirim profil, transkrip,\npresensi, dan data skripsi;
+|Sistem|
+:Menampilkan detail akademik dan presensi;
+if (Total SKS >= 110?) then (Ya)
+  if (Sudah memiliki judul skripsi?) then (Ya)
+    :Menampilkan judul, lama pengerjaan,\nfrekuensi, dan riwayat bimbingan;
+  else (Tidak)
+    :Menampilkan keterangan\n"Belum memiliki judul";
+  endif
+else (Tidak)
+  :Menampilkan keterangan\n"Belum mencapai 110 SKS";
+endif
+|Kaprodi|
+:Menentukan prioritas tindak lanjut\nberdasarkan status, urgensi, dan hambatan;
+stop
+@enduml

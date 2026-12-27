@@ -1,0 +1,64 @@
+@startwbs
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+* Sistem Monitoring Prodi
+** Monitoring Akademik
+*** KP01 — Potensi Kelulusan Tepat Waktu
+**** Filter dan ringkasan per angkatan
+**** Status monitoring sejak semester 1
+***** Aman (baseline semester 1, tanpa indikator masalah)
+***** On track (lintasan menuju 48 bulan terpenuhi)
+***** Berisiko (minimal satu indikator masalah)
+***** Belum dinilai (data belum cukup)
+**** Hasil terhadap target 4 tahun
+***** Lulus tepat waktu (yudisium maksimal 48 bulan)
+***** Tidak lulus tepat waktu (melewati 48 bulan)
+**** Informasi mahasiswa
+***** Profil dan kontak
+***** Semester, SKS, IPK, dan status aktif
+***** Transkrip dan evaluasi on track
+***** Status kepemilikan judul skripsi
+****** Belum memiliki judul
+****** Sudah memiliki judul
+***** Progres dan riwayat bimbingan
+*** KP03 — Ketuntasan Studi
+**** Filter dan ringkasan mahasiswa di atas 48 bulan
+**** Status terhadap batas studi 84 bulan
+***** Berpotensi tuntas
+***** Berpotensi tidak tuntas
+***** Tidak mungkin tuntas
+***** Tuntas studi (status final)
+***** Tidak tuntas studi (status final)
+**** Tingkat urgensi
+***** Tinggi (sisa maksimal 12 bulan / tidak mungkin tuntas)
+***** Sedang (sisa maksimal 24 bulan / berisiko)
+***** Normal
+**** Informasi mahasiswa
+***** Masa studi dan sisa menuju 84 bulan
+***** SKS tempuh dan sisa SKS
+***** Transkrip, IPK, dan status aktif
+***** Presensi
+***** Status kepemilikan judul skripsi (minimal 110 SKS)
+***** Progres dan riwayat bimbingan
+** Monitoring Alumni
+*** KP02 — Tracer Study
+**** Filter angkatan / periode kelulusan
+**** Hasil pekerjaan
+***** Rata-rata masa tunggu kerja
+***** Bidang pekerjaan terbanyak
+***** Jenis pekerjaan
+***** Sebaran gaji pertama
+**** Hasil studi lanjut
+***** Status menempuh S2
+***** Rata-rata masa tunggu S2
+***** Universitas dan program studi
+**** Penelusuran alumni
+***** Daftar alumni
+***** Profil alumni
+****** Informasi pekerjaan
+****** Informasi studi lanjut
+***** Daftar tempat kerja
+***** Alumni pada tempat kerja
+@endwbs
