@@ -30,7 +30,7 @@ export type Alumni = {
   nim: string;
   gender: "Laki-laki" | "Perempuan";
   graduation: string;
-  status: "Bekerja" | "S2" | "Bekerja dan S2" | "";
+  status: "Bekerja" | "S2" | "Bekerja dan S2" | "Tidak bekerja dan tidak S2" | "";
   phone: string;
   email: string;
   color: string;
@@ -360,9 +360,12 @@ const alumniSeed: Alumni[] = ([
 const industries = ["Teknologi Informasi", "Perbankan", "Telekomunikasi", "Industri Kreatif", "Pendidikan", "Kesehatan", "Logistik", "Perdagangan"];
 export const alumniData: Alumni[] = alumniRecords.map((record, index) => {
   const isEntrepreneur = record.status === "Wirausaha";
-  const isWorker = record.status === "Bekerja" || isEntrepreneur;
   const isStudy = record.status === "Studi lanjut";
+  const isStudyAndWorking = isStudy && index % 3 === 0;
+  const isWorker = record.status === "Bekerja" || isEntrepreneur || isStudyAndWorking;
   const cohort = Number(record.cohort);
+  const graduationYear = Math.min(cohort + 4 + Math.floor((index % 12) / 4), 2026);
+  const graduationPeriod = index % 2 === 0 ? "April" : "Oktober";
   const industry = industries[index % industries.length];
   return {
     id: index + 1,
@@ -370,8 +373,10 @@ export const alumniData: Alumni[] = alumniRecords.map((record, index) => {
     initials: makeInitials(record.name),
     nim: record.nim,
     gender: record.gender,
-    graduation: `Oktober ${cohort + 4}`,
-    status: isWorker ? "Bekerja" : isStudy ? "S2" : "",
+    graduation: `${graduationPeriod} ${graduationYear}`,
+    status: isStudy
+      ? isWorker ? "Bekerja dan S2" : "S2"
+      : isWorker ? "Bekerja" : record.status === "Belum bekerja" ? "Tidak bekerja dan tidak S2" : "",
     phone: record.phone,
     email: record.email,
     color: ["#DDE9FF", "#D8F3EA", "#FDEBCF", "#F2E3FA", "#FFE2DC"][index % 5],

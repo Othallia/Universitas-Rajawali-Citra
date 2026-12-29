@@ -107,6 +107,16 @@ h1, h2, h3, b, strong { font-family: "Plus Jakarta Sans", sans-serif; }
 .filter-select:hover { border-color: #aebdd1; }
 .filter-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(38,85,133,.12); }
 .filter-controls select { width: 105px; border: 1px solid #dfe4ec; border-radius: 8px; padding: 0 12px; outline: none; color: #354055; font-size: 10px; background: white; }
+.alumni-filter-bar { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); align-items: start; }
+.alumni-filter-controls { min-width: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(180px, 1.4fr); justify-content: stretch; }
+.alumni-filter-controls .select-wrap { width: 100%; max-width: none; }
+.alumni-filter-controls .select-wrap .filter-select { width: 100%; min-width: 0; max-width: none; text-overflow: ellipsis; }
+.alumni-filter-controls .search-box { width: auto; max-width: none; min-width: 0; }
+.alumni-filter-reset { grid-column: 1 / -1; justify-self: end; padding: 5px 0; border: 0; color: var(--blue); background: transparent; font-size: 10px; font-weight: 600; cursor: pointer; }
+.alumni-filter-reset:hover { color: #1747a5; text-decoration: underline; }
+.alumni-empty-state { padding: 30px 16px; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.alumni-empty-state b { color: #354055; font-size: 12px; }
+.alumni-empty-state span { color: #8993a4; font-size: 10px; }
 .section-title-row { display: flex; justify-content: space-between; align-items: end; margin: 28px 1px 13px; }.section-title-row h2 { font-size: 15px; }.section-title-row p { font-size: 9px; color: #8a94a6; margin-top: 3px; }.updated { color: #929baa; font-size: 9px; }
 .metrics-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
 .tracer-metrics { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 16px; margin-top: 16px; }
@@ -174,6 +184,13 @@ h1, h2, h3, b, strong { font-family: "Plus Jakarta Sans", sans-serif; }
   .table-toolbar > div:first-child { flex: 1 1 300px; }
   .search-box { width: 280px; }
   .filter-controls { justify-content: flex-start; }
+  .alumni-filter-bar { grid-template-columns: minmax(0, 1fr); }
+  .alumni-filter-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .alumni-filter-controls .search-box, .alumni-filter-reset { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .alumni-filter-controls { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Monitoring Prodi experience */
@@ -223,7 +240,9 @@ h1, h2, h3, b, strong { font-family: "Plus Jakarta Sans", sans-serif; }
 .explore-grid h3 { font-size: 11px; }.explore-grid p { margin-top: 4px; color: #8993a4; font-size: 8px; }.explore-grid button > i { margin-left: auto; color: #4c79c5; font-style: normal; font-size: 18px; }
 
 .status-badge.combined { color: #4f55a1; background: #ececff; }.status-badge.combined i { background: #7176ce; }
+.status-badge.not-working { color: #8a4d45; background: #fff0ed; }.status-badge.not-working i { background: #c96b5e; }
 .status-badge.empty { color: #8791a1; background: #f1f3f6; }
+.status-badge-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .profile-photo { width: 88px; height: 112px; flex: 0 0 88px; overflow: visible; border-radius: 16px; }
 .profile-photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 16%; border-radius: 16px; }
 .profile-photo i { right: -4px; bottom: 7px; }

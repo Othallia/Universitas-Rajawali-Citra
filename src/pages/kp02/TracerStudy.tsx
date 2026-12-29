@@ -19,8 +19,10 @@ import {
 
 const alumniCohorts = [...new Set(alumniData.map((a) => a.nim.slice(0, 4)))].sort().reverse();
 const alumniPeriods = [...new Set(alumniData.map((a) => a.graduation))].sort((a, b) => parseIdDate(`1 ${b}`).getTime() - parseIdDate(`1 ${a}`).getTime());
-const alumniStatuses = ["Bekerja", "S2", "Bekerja dan S2", "Belum ada data pekerjaan maupun S2"];
-const alumniStatusLabel = (a: Alumni) => a.status || alumniStatuses[3];
+const missingAlumniStatus = "Belum ada data pekerjaan maupun S2";
+const alumniStatuses = ["Bekerja", "S2", "Bekerja dan S2", "Tidak bekerja dan tidak S2", missingAlumniStatus]
+  .filter((status) => alumniData.some((alumni) => (alumni.status || missingAlumniStatus) === status));
+const alumniStatusLabel = (a: Alumni) => a.status || missingAlumniStatus;
 
 function useAlumniScope() {
   const [cohort, setCohort] = useState("");
@@ -28,6 +30,10 @@ function useAlumniScope() {
   return {
     key: `${cohort}/${period}`,
     records: alumniData.filter((a) => (!cohort || a.nim.startsWith(cohort)) && (!period || a.graduation === period)),
+    reset: () => {
+      setCohort("");
+      setPeriod("");
+    },
     controls: <><Filter label="Semua angkatan" value={cohort} options={alumniCohorts} onChange={setCohort} /><Filter label="Semua periode lulus" value={period} options={alumniPeriods} onChange={setPeriod} /></>,
   };
 }
@@ -125,34 +131,44 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
 }
 
 function StatusBadge({ status }: { status: Alumni["status"] }) {
-  if (!status) return <span className="status-badge empty">{alumniStatuses[3]}</span>;
-  const tone = status === "Bekerja" ? "working" : status === "S2" ? "studying" : "combined";
-  return <span className={`status-badge ${tone}`}><i></i>{status}</span>;
+  if (!status) return <span className="status-badge empty">{missingAlumniStatus}</span>;
+  const badges = status === "Bekerja dan S2"
+    ? [{ label: "Bekerja", tone: "working" }, { label: "S2", tone: "studying" }]
+    : [{ label: status, tone: status === "Bekerja" ? "working" : status === "S2" ? "studying" : "empty" }];
+  return <span className="status-badge-group">{badges.map((badge) => <span key={badge.label} className={`status-badge ${badge.tone}`}><i></i>{badge.label}</span>)}</span>;
 }
 
 function AlumniList({ onSelect, onNavigate }: { onSelect: (a: Alumni) => void; onNavigate: (page: Page) => void }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const scope = useAlumniScope();
-  const filtered = scope.records.filter((a) => (!status || alumniStatusLabel(a) === status) && `${a.name} ${a.nim}`.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) => Number(Boolean(a.status)) - Number(Boolean(b.status)) || Math.max(parseNumber(b.jobWait), parseNumber(b.studyWait)) - Math.max(parseNumber(a.jobWait), parseNumber(a.studyWait)) || a.name.localeCompare(b.name));
-  const paged = usePagination(filtered, `${scope.key}/${status}/${search}`);
+  const activeStatus = alumniStatuses.includes(status) ? status : "";
+  const filtered = scope.records.filter((a) => (!activeStatus || alumniStatusLabel(a) === activeStatus) && `${a.name} ${a.nim}`.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => Number(!a.status) - Number(!b.status) || Math.max(parseNumber(b.jobWait), parseNumber(b.studyWait)) - Math.max(parseNumber(a.jobWait), parseNumber(a.studyWait)) || a.name.localeCompare(b.name));
+  const paged = usePagination(filtered, `${scope.key}/${activeStatus}/${search}`);
+  const hasFilters = Boolean(scope.key !== "/" || activeStatus || search.trim());
+  const resetFilters = () => {
+    scope.reset();
+    setStatus("");
+    setSearch("");
+  };
   return (
     <>
       <Header title="Daftar Alumni" subtitle="Telusuri informasi tracer study alumni Program Studi Teknologi Informasi" />
       <main className="page-content">
         <PageNavigation items={[{ label: "Tracer Study", onClick: () => onNavigate("tracer") }, { label: "Daftar Alumni" }]} backLabel="Kembali ke Ringkasan" onBack={() => onNavigate("tracer")} />
-        <section className="filter-bar">
+        <section className="filter-bar alumni-filter-bar">
           <div className="filter-heading"><span className="filter-icon"><Icon name="calendar" /></span><div><b>Filter data</b><small>Sesuaikan angkatan, periode lulus, dan status alumni</small></div></div>
-          <div className="filter-controls">
+          <div className="filter-controls alumni-filter-controls">
             {scope.controls}
-            <Filter label="Semua status" value={status} options={alumniStatuses} onChange={setStatus} />
+            <Filter label="Semua status" value={activeStatus} options={alumniStatuses} onChange={setStatus} />
             <div className="search-box"><Icon name="search" size={18} /><input aria-label="Cari alumni dengan nama atau NIM" placeholder="Cari nama atau NIM..." value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button aria-label="Hapus pencarian" onClick={() => setSearch("")}><Icon name="close" size={16} /></button>}</div>
+            {hasFilters && <button className="alumni-filter-reset" onClick={resetFilters}>Hapus semua filter</button>}
           </div>
         </section>
         <section className="panel table-panel">
           <div className="table-toolbar">
-            <div><h2>Data alumni</h2><p>Menampilkan {filtered.length} dari {alumniData.length} alumni berdasarkan filter yang dipilih.</p></div>
+            <div><h2>Data alumni</h2><p>Menampilkan {filtered.length} dari {scope.records.length} alumni sesuai filter.</p></div>
           </div>
           <div className="table-scroll">
             <table>
@@ -162,6 +178,7 @@ function AlumniList({ onSelect, onNavigate }: { onSelect: (a: Alumni) => void; o
                   <td><div className="person-cell"><span style={{ background: alumni.color }}>{alumni.initials}</span><div><b>{alumni.name}</b></div></div></td>
                   <td className="mono">{alumni.nim}</td><td>{alumni.graduation}</td><td><StatusBadge status={alumni.status} /></td><td><button className="row-button min-h-11 min-w-11" onClick={() => onSelect(alumni)} aria-label={`Lihat profil ${alumni.name}`}><Icon name="chevron" size={18} /></button></td>
                 </tr>)}
+                {!paged.rows.length && <tr><td colSpan={5}><div className="alumni-empty-state"><b>Tidak ada alumni yang cocok</b><span>Coba ubah kata kunci atau hapus beberapa filter.</span></div></td></tr>}
               </tbody>
             </table>
           </div>
