@@ -10,7 +10,7 @@ export type StudentRecord = {
   email: string;
 };
 
-export const studentRecords: StudentRecord[] = [
+const rawStudentRecords: StudentRecord[] = [
   {"nim": "2022101001", "name": "Aulia Saputra", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Perempuan", "phone": "0857-5356-6622", "email": "aulia.saputra@student.urc.ac.id"},
   {"nim": "2022101002", "name": "Teguh Maulidya", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Laki-laki", "phone": "0813-7612-3408", "email": "teguh.maulidya@student.urc.ac.id"},
   {"nim": "2022101003", "name": "Rafli Salim", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Laki-laki", "phone": "0822-3361-7003", "email": "rafli.salim@student.urc.ac.id"},
@@ -412,3 +412,20 @@ export const studentRecords: StudentRecord[] = [
   {"nim": "2026101079", "name": "Olivia Hakim", "cohort": "2026", "semester": "1", "category": "Mahasiswa", "status": "Aktif", "gender": "Perempuan", "phone": "0896-3106-9479", "email": "olivia.hakim@student.urc.ac.id"},
   {"nim": "2026101080", "name": "Dhea Kusuma", "cohort": "2026", "semester": "1", "category": "Mahasiswa", "status": "Aktif", "gender": "Perempuan", "phone": "0822-1942-4152", "email": "dhea.kusuma@student.urc.ac.id"},
 ];
+
+const completionDemoCohorts = [
+  { cohort: "2020", semester: "13" },
+  { cohort: "2021", semester: "11" },
+  { cohort: "2022", semester: "9" },
+] as const;
+
+export const studentRecords: StudentRecord[] = rawStudentRecords.map((record, index) => {
+  if (index >= 80) return record;
+  const sample = completionDemoCohorts[Math.floor(index / 27)];
+  return {
+    ...record,
+    cohort: sample.cohort,
+    semester: sample.semester,
+    nim: `${sample.cohort}${record.nim.slice(4)}`,
+  };
+});
