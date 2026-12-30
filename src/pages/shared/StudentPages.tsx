@@ -17,6 +17,7 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
   const showThesis = student.semester >= 7 || student.sks >= 110;
   const thesis = getThesisInfo(student);
   const monitoring = origin === "potential" ? student.timelyStatus : student.completionStatus;
+  const displayMonitoring = monitoring === "Belum dapat diproyeksikan" ? "Belum dinilai" : monitoring;
   const isTimelyGraduateView = origin === "potential" && student.timelyStatus === "Lulus tepat waktu";
   const isGraduatedInKp01 = origin === "potential" && (student.timelyStatus === "Lulus tepat waktu" || student.timelyStatus === "Tidak lulus tepat waktu");
   const displayAcademicStatus = origin === "potential"
@@ -38,24 +39,33 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
         <PageNavigation items={[{ label: "Dashboard", onClick: () => onNavigate("home") }, { label: originLabel, onClick: () => onNavigate(origin) }, { label: student.name }]} backLabel={`Kembali ke ${originLabel}`} onBack={() => onNavigate(origin)} />
         <section className={`profile-hero panel student-profile-hero ${origin === "completion" ? "kp03-student-profile-hero" : ""}`}>
           <ProfilePhoto key={student.id} url={getStudentPhoto(student)} initials={student.initials} color={student.color} />
-          <div className="student-profile-main">
-            <h2>{student.name}</h2>
-            <div className="student-profile-info-row">
-              <span>{student.nim}</span>
-              <span>{displayAcademicStatus}</span>
-              <span>{student.gender}</span>
-              <span>{student.phone}</span>
+          {origin === "potential" ? (
+            <div className="profile-main min-w-0">
+              <div className="profile-title flex-wrap"><h2>{student.name}</h2></div>
+              <p>NIM {student.nim} · {displayAcademicStatus}</p>
+              <div className="contact-row flex-wrap break-all">
+                <span><Icon name="phone" size={16} />{student.phone}</span>
+                <span><Icon name="mail" size={16} />{student.email}</span>
+              </div>
             </div>
-            <div className="student-profile-info-row">
-              <span>{student.email}</span>
-              <span>Dosen DPA: {student.dpa}</span>
+          ) : (
+            <div className="student-profile-main">
+              <h2>{student.name}</h2>
+              <div className="student-profile-info-row">
+                <span>{student.nim}</span>
+                <span>{displayAcademicStatus}</span>
+                <span>{student.gender}</span>
+                <span>{student.phone}</span>
+              </div>
+              <div className="student-profile-info-row">
+                <span>{student.email}</span>
+                <span>Dosen DPA: {student.dpa}</span>
+              </div>
             </div>
-          </div>
+          )}
           <div className="student-profile-actions">
-            <span className={`student-profile-urgency ${urgency}`}>
-              URGENSI: {urgencyLabel}
-            </span>
-            <span className={`completion-badge ${tone}`}>{monitoring}</span>
+            {origin === "completion" && <span className={`student-profile-urgency ${urgency}`}>URGENSI: {urgencyLabel}</span>}
+            <span className={`completion-badge ${tone}`}>{displayMonitoring}</span>
           </div>
         </section>
         {origin === "completion" && <CompletionProfileDetails student={student} />}

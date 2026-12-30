@@ -10,7 +10,7 @@ export type StudentRecord = {
   email: string;
 };
 
-const rawStudentRecords: StudentRecord[] = [
+export const rawStudentRecords: StudentRecord[] = [
   {"nim": "2022101001", "name": "Aulia Saputra", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Perempuan", "phone": "0857-5356-6622", "email": "aulia.saputra@student.urc.ac.id"},
   {"nim": "2022101002", "name": "Teguh Maulidya", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Laki-laki", "phone": "0813-7612-3408", "email": "teguh.maulidya@student.urc.ac.id"},
   {"nim": "2022101003", "name": "Rafli Salim", "cohort": "2022", "semester": "9", "category": "Mahasiswa", "status": "Aktif", "gender": "Laki-laki", "phone": "0822-3361-7003", "email": "rafli.salim@student.urc.ac.id"},

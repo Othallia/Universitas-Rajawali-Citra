@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { alumniRecords } from "./alumniRecords";
-import { studentRecords } from "./studentRecords";
+import { rawStudentRecords, studentRecords, type StudentRecord } from "./studentRecords";
 
 export type Page = "home" | "tracer" | "alumni" | "profile" | "workplaces" | "potential" | "completion" | "studentProfile" | "transcript" | "attendance" | "guidance";
 export type IconName =
@@ -456,7 +456,8 @@ export const dpaNames = [
 ];
 
 export const cohorts = [...new Set(studentRecords.map((record) => record.cohort))].sort();
-const baseStudentData: Student[] = studentRecords.map((record, index) => {
+export const kp01Cohorts = [...new Set(rawStudentRecords.map((record) => record.cohort))].sort();
+const createBaseStudentData = (records: StudentRecord[]): Student[] => records.map((record, index): Student => {
   const { nim, name, phone, email, gender, status, cohort, semester: semesterValue } = record;
   const id = index + 1;
   const semester = Number(semesterValue);
@@ -489,7 +490,10 @@ const baseStudentData: Student[] = studentRecords.map((record, index) => {
   };
 });
 
-export const studentData: Student[] = baseStudentData.map((student) => {
+const baseStudentData = createBaseStudentData(studentRecords);
+const kp01BaseStudentData = createBaseStudentData(rawStudentRecords);
+
+const deriveStudentData = (baseData: Student[], shouldRequireThesis: (student: Student) => boolean = () => true): Student[] => baseData.map((student): Student => {
   const unfinishedCourses = student.unfinishedCourses ?? (student.academicStatus === "Aktif" && student.id % 6 === 0 ? 1 : 0);
   const eCredits = student.eCredits ?? (student.academicStatus === "Aktif" && student.id % 7 === 0 ? 3 : 0);
   const dCredits = student.dCredits ?? (student.sks >= 24 && student.id % 5 === 0 ? 24 : student.id % 3 === 0 ? 6 : 0);
@@ -504,7 +508,7 @@ export const studentData: Student[] = baseStudentData.map((student) => {
     dCredits > 21 ? `${dCredits} SKS bernilai D, melewati batas 21 SKS` : "",
     Number(student.ipk.replace(",", ".")) < 2 ? `IPK ${student.ipk}, di bawah 2,00` : "",
     student.sks < expectedCredits && !(student.cohort === "2023" && student.thesisTitle && onTrack) ? `${student.sks} SKS, di bawah lintasan minimum simulasi ${expectedCredits} SKS` : "",
-    !student.thesisTitle ? "Belum memiliki judul tugas akhir" : "",
+    shouldRequireThesis(student) && !student.thesisTitle ? "Belum memiliki judul tugas akhir" : "",
   ].filter(Boolean);
   const hasEnoughData = student.academicStatus === "Alumni" || student.id % 19 !== 0;
   const monitoringStatus = !hasEnoughData
@@ -588,6 +592,9 @@ export const studentData: Student[] = baseStudentData.map((student) => {
     remainingMonths,
   };
 });
+
+export const studentData = deriveStudentData(baseStudentData);
+export const kp01StudentData = deriveStudentData(kp01BaseStudentData, (student) => student.semester >= 7 || student.sks >= 110);
 
 const genderProfileSilhouettes = {
   "Laki-laki": "/images/male-student.png",

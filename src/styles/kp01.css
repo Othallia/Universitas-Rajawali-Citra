@@ -3,7 +3,7 @@
 @media (max-width: 1150px) {
   .kp01-route .potential-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.kp01-route .potential-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kp01-route .potential-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .kp01-route .completion-criteria { margin-top: 16px; padding: 14px 17px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; border: 1px solid #dbe7f8; border-radius: 12px; background: #f5f9ff; }
 .kp01-route .completion-criteria.academic-criteria { grid-template-columns: repeat(4,1fr); }
 .kp01-route .completion-criteria.transcript-criteria { margin-top: 17px; }

@@ -8,8 +8,8 @@ import {
   MetricCard,
   PageNavigation,
   StudentIdentity,
-  cohorts,
-  studentData,
+  kp01Cohorts,
+  kp01StudentData,
   thesisLabel,
   usePagination,
 } from "../../shared";
@@ -23,7 +23,7 @@ function PotentialSummary({ onNavigate, onSelect }: { onNavigate: (page: Page) =
   const [cohort, setCohort] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const scopedStudents = studentData.filter((s) => !cohort || s.cohort === cohort);
+  const scopedStudents = kp01StudentData.filter((s) => !cohort || s.cohort === cohort);
   const students = scopedStudents.filter((s) => (!statusFilter || timelyStatusLabel(s) === statusFilter) && `${s.name} ${s.nim}`.toLowerCase().includes(search.trim().toLowerCase()))
     .sort((a, b) => timelyOrder.indexOf(timelyStatusLabel(a)) - timelyOrder.indexOf(timelyStatusLabel(b)) || b.semester - a.semester || a.nim.localeCompare(b.nim));
   const paged = usePagination(students, `${cohort}/${statusFilter}/${search}`);
@@ -34,7 +34,7 @@ function PotentialSummary({ onNavigate, onSelect }: { onNavigate: (page: Page) =
         <PageNavigation items={[{ label: "Dashboard", onClick: () => onNavigate("home") }, { label: "Kelulusan Tepat Waktu" }]} backLabel="Kembali ke Dashboard" onBack={() => onNavigate("home")} />
         <section className="filter-bar">
           <div className="filter-heading"><span className="filter-icon"><Icon name="calendar" /></span><div><b>Filter data</b><small>Pilih angkatan dan status monitoring untuk melihat daftar mahasiswa.</small></div></div>
-          <div className="filter-controls"><Filter label="Semua angkatan" value={cohort} options={cohorts} onChange={setCohort} /><span className="select-wrap"><select aria-label="Status kelulusan tepat waktu" className="filter-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">Semua status</option>{timelyCategories.map((item) => <option key={item}>{item}</option>)}</select></span></div>
+          <div className="filter-controls"><Filter label="Semua angkatan" value={cohort} options={kp01Cohorts} onChange={setCohort} /><span className="select-wrap"><select aria-label="Status kelulusan tepat waktu" className="filter-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">Semua status</option>{timelyCategories.map((item) => <option key={item}>{item}</option>)}</select></span></div>
         </section>
         <section className="kp01-criteria" aria-label="Kriteria On The Track">
           <h3>KRITERIA ON THE TRACK</h3>
@@ -45,7 +45,6 @@ function PotentialSummary({ onNavigate, onSelect }: { onNavigate: (page: Page) =
             <div><strong>IPK</strong><small>Minimal 2.00</small></div>
           </div>
         </section>
-        <div className="section-title-row"><div><h2>Yang perlu segera diketahui</h2><p>{cohort ? `Angkatan ${cohort}` : "Seluruh mahasiswa aktif"} · ringkasan tidak berubah saat daftar difilter berdasarkan status.</p></div></div>
         <section className="potential-metrics">
           <MetricCard icon="graduation" label="Lulus tepat waktu" value={`${scopedStudents.filter((s) => s.timelyStatus === "Lulus tepat waktu").length}`} note="Mahasiswa yang lulus dalam 48 bulan" tone="cyan-tone" />
           <MetricCard icon="clock" label="Tidak tepat waktu" value={`${scopedStudents.filter((s) => s.timelyStatus === "Tidak lulus tepat waktu").length}`} note="Mahasiswa yang lulus melewati 48 bulan" tone="gold-tone" />
