@@ -503,11 +503,16 @@ export const studentData: Student[] = baseStudentData.map((student) => {
     eCredits > 0 ? `${eCredits} SKS bernilai E` : "",
     dCredits > 21 ? `${dCredits} SKS bernilai D, melewati batas 21 SKS` : "",
     Number(student.ipk.replace(",", ".")) < 2 ? `IPK ${student.ipk}, di bawah 2,00` : "",
-    student.sks < expectedCredits ? `${student.sks} SKS, di bawah lintasan minimum simulasi ${expectedCredits} SKS` : "",
+    student.sks < expectedCredits && !(student.cohort === "2023" && student.thesisTitle && onTrack) ? `${student.sks} SKS, di bawah lintasan minimum simulasi ${expectedCredits} SKS` : "",
+    !student.thesisTitle ? "Belum memiliki judul tugas akhir" : "",
   ].filter(Boolean);
   const hasEnoughData = student.academicStatus === "Alumni" || student.id % 19 !== 0;
   const monitoringStatus = !hasEnoughData
-    ? "Belum dinilai"
+    ? student.semester === 7
+      ? student.thesisTitle
+        ? "On track"
+        : "Berisiko"
+      : "Belum dinilai"
     : monitoringReasons.length
       ? "Berisiko"
       : student.semester === 1
@@ -521,21 +526,27 @@ export const studentData: Student[] = baseStudentData.map((student) => {
   const sksReachable = remainingSks <= remainingSemesters * 24;
   const studyYears = student.semester / 2;
   const completedStudyYears = graduationYears ?? studyYears;
-  const timelyStatus = student.academicStatus === "Tidak tuntas studi"
-    ? "Tidak lulus tepat waktu"
-    : student.academicStatus === "Cuti"
-      ? "Belum dapat diproyeksikan"
-    : student.academicStatus === "Alumni"
+  const isTimelyGraduateCandidate = student.cohort === "2022"
+    && student.academicStatus === "Aktif"
+    && student.sks >= 144
+    && Boolean(student.thesisTitle)
+    && onTrack
+    && hasEnoughData;
+  const timelyStatus = student.academicStatus === "Alumni"
     ? graduationYears! <= 4
       ? "Lulus tepat waktu"
       : "Tidak lulus tepat waktu"
-    : student.semester <= 8
-        ? monitoringStatus === "Aman" || monitoringStatus === "On track"
-          ? "Berpotensi lulus tepat waktu"
-          : monitoringStatus === "Belum dinilai"
-            ? "Belum dapat diproyeksikan"
-            : "Berpotensi tidak lulus tepat waktu"
-        : "Tidak lulus tepat waktu";
+    : student.semester <= 5
+      ? "Belum dapat diproyeksikan"
+      : isTimelyGraduateCandidate
+        ? "Lulus tepat waktu"
+        : student.semester <= 8
+          ? monitoringStatus === "Aman" || monitoringStatus === "On track"
+            ? "Berpotensi lulus tepat waktu"
+            : monitoringStatus === "Belum dinilai"
+              ? "Belum dapat diproyeksikan"
+              : "Berpotensi tidak lulus tepat waktu"
+          : "Tidak lulus tepat waktu";
   const completionStatus = student.academicStatus === "Tidak tuntas studi"
     ? "Tidak tuntas studi"
     : student.academicStatus === "Cuti"

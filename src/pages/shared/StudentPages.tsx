@@ -17,8 +17,17 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
   const showThesis = student.semester >= 7 || student.sks >= 110;
   const thesis = getThesisInfo(student);
   const monitoring = origin === "potential" ? student.timelyStatus : student.completionStatus;
+  const isTimelyGraduateView = origin === "potential" && student.timelyStatus === "Lulus tepat waktu";
+  const isGraduatedInKp01 = origin === "potential" && (student.timelyStatus === "Lulus tepat waktu" || student.timelyStatus === "Tidak lulus tepat waktu");
+  const displayAcademicStatus = origin === "potential"
+    ? isGraduatedInKp01
+      ? "Alumni"
+      : student.academicStatus !== "Alumni" ? "Aktif" : student.academicStatus
+    : student.academicStatus;
+  const displaySemester = isTimelyGraduateView && student.semester > 8 ? 8 : student.semester;
+  const displayStudyDuration = isTimelyGraduateView && student.semester > 8 ? "48 bulan · 4 tahun" : student.studyDuration;
   const tone = origin === "potential"
-    ? monitoring?.startsWith("Lulus") || monitoring?.startsWith("Berpotensi lulus") ? "done" : "pending"
+    ? monitoring?.startsWith("Lulus") || monitoring?.startsWith("Berpotensi lulus") ? "done" : monitoring === "Belum dapat diproyeksikan" ? "pending" : "failed"
     : monitoring?.includes("tidak") || monitoring?.startsWith("Tidak") ? "failed" : monitoring?.startsWith("Belum") ? "pending" : "done";
   const urgency = student.urgency ?? "neutral";
   const urgencyLabel = { danger: "TINGGI", warning: "SEDANG", neutral: "NORMAL" }[urgency];
@@ -33,6 +42,7 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
             <h2>{student.name}</h2>
             <div className="student-profile-info-row">
               <span>{student.nim}</span>
+              <span>{displayAcademicStatus}</span>
               <span>{student.gender}</span>
               <span>{student.phone}</span>
             </div>
@@ -56,11 +66,11 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
               <div className="basic-info-list">
                 <div><small>Jenis kelamin</small><b>{student.gender}</b></div>
                 <div><small>Angkatan</small><b>{student.cohort}</b></div>
-                <div><small>Semester</small><b>{student.semester}</b></div>
+                <div><small>Semester</small><b>{displaySemester}</b></div>
                 <div><small>Dosen DPA</small><b>{student.dpa}</b></div>
                 <div><small>Total SKS</small><b>{student.sks} SKS</b></div>
                 <div><small>IPK</small><b>{student.ipk}</b></div>
-                <div><small>{student.academicStatus === "Alumni" ? "Masa studi saat lulus" : "Masa studi saat ini"}</small><b>{student.studyDuration}</b></div>
+                <div><small>{displayAcademicStatus === "Alumni" ? "Masa studi saat lulus" : "Masa studi saat ini"}</small><b>{displayStudyDuration}</b></div>
                 <div><small>Status monitoring akademik</small><b>{student.monitoringStatus}</b></div>
               </div>
             </article>

@@ -12,3 +12,12 @@
 .kp01-route .completion-criteria span,.kp01-route .completion-criteria strong,.kp01-route .completion-criteria small { display: block; }
 .kp01-route .completion-criteria strong { color: #3e506a; font: 700 9px "Plus Jakarta Sans"; }
 .kp01-route .completion-criteria small { margin-top: 2px; color: #7e8ba0; font-size: 7px; line-height: 1.4; }
+.kp01-route .kp01-criteria { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.kp01-route .kp01-criteria h3 { margin: 0 0 12px; color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: .2px; text-transform: uppercase; }
+.kp01-route .kp01-criteria-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kp01-route .kp01-criteria-grid strong { display: block; color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1.35; letter-spacing: .1px; text-transform: uppercase; }
+.kp01-route .kp01-criteria-grid small { display: block; margin-top: 3px; color: #8b94a4; font-size: 10.5px; font-weight: 400; line-height: 1.4; }
+.kp01-route .kp01-table-panel .table-footer > div { display: flex; align-items: center; gap: 8px; }
+.kp01-route .kp01-table-panel .table-footer button { width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; display: grid; place-items: center; border-radius: 7px; border: 1px solid #e1e5ec; color: #657084; background: white; font-size: 14px; line-height: 1; transition: border-color .15s, background .15s, color .15s; }
+.kp01-route .kp01-table-panel .table-footer button:not(:disabled):hover { border-color: var(--blue-300); color: var(--blue); background: var(--blue-50); }
+.kp01-route .kp01-table-panel .table-footer > div > span { color: #657084; white-space: nowrap; }

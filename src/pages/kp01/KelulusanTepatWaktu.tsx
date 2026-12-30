@@ -36,11 +36,14 @@ function PotentialSummary({ onNavigate, onSelect }: { onNavigate: (page: Page) =
           <div className="filter-heading"><span className="filter-icon"><Icon name="calendar" /></span><div><b>Filter data</b><small>Pilih angkatan dan status monitoring untuk melihat daftar mahasiswa.</small></div></div>
           <div className="filter-controls"><Filter label="Semua angkatan" value={cohort} options={cohorts} onChange={setCohort} /><span className="select-wrap"><select aria-label="Status kelulusan tepat waktu" className="filter-select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="">Semua status</option>{timelyCategories.map((item) => <option key={item}>{item}</option>)}</select></span></div>
         </section>
-        <section className="completion-criteria academic-criteria">
-          <div><b>IPK</b><span><strong>Nilai IPK</strong><small>Semua mahasiswa harus memiliki IPK minimal 2,00.</small></span></div>
-          <div><b>—</b><span><strong>Tanpa nilai</strong><small>Mahasiswa tidak boleh memiliki nilai kosong.</small></span></div>
-          <div><b>D</b><span><strong>Nilai D</strong><small>Nilai D maksimal 21 SKS.</small></span></div>
-          <div><b>IPK</b><span><strong>IPK</strong><small>IPK minimal 2,00.</small></span></div>
+        <section className="kp01-criteria" aria-label="Kriteria On The Track">
+          <h3>KRITERIA ON THE TRACK</h3>
+          <div className="kp01-criteria-grid">
+            <div><strong>NILAI LENGKAP</strong><small>Semua mata kuliah mempunyai nilai</small></div>
+            <div><strong>TANPA NILAI E</strong><small>Tidak ada mata kuliah nilai E</small></div>
+            <div><strong>NILAI D</strong><small>Maksimal 21 SKS bernilai D</small></div>
+            <div><strong>IPK</strong><small>Minimal 2.00</small></div>
+          </div>
         </section>
         <div className="section-title-row"><div><h2>Yang perlu segera diketahui</h2><p>{cohort ? `Angkatan ${cohort}` : "Seluruh mahasiswa aktif"} · ringkasan tidak berubah saat daftar difilter berdasarkan status.</p></div></div>
         <section className="potential-metrics">
@@ -49,13 +52,13 @@ function PotentialSummary({ onNavigate, onSelect }: { onNavigate: (page: Page) =
           <MetricCard icon="chart" label="Potensi lulus tepat waktu" value={`${scopedStudents.filter((s) => s.timelyStatus === "Berpotensi lulus tepat waktu").length}`} note="Potensi menyelesaikan studi tepat waktu" tone="blue-tone" />
           <MetricCard icon="document" label="Potensi tidak lulus tepat waktu" value={`${scopedStudents.filter((s) => s.timelyStatus === "Berpotensi tidak lulus tepat waktu").length}`} note="Potensi menyelesaikan studi melewati batas" tone="gold-tone" />
         </section>
-        <section className="panel table-panel student-table-panel">
+        <section className="panel table-panel student-table-panel kp01-table-panel">
           <div className="table-toolbar"><div><h2>Daftar mahasiswa</h2><p>Semester lebih tinggi didahulukan, lalu NIM.</p></div><div className="search-box"><Icon name="search" size={18} /><input aria-label="Cari mahasiswa dengan nama atau NIM" placeholder="Cari nama atau NIM..." value={search} onChange={(event) => setSearch(event.target.value)} /></div></div>
           <div className="table-scroll"><table><thead><tr><th>Nama mahasiswa</th><th>NIM</th><th>Semester</th><th>Status</th><th>Skripsi</th><th></th></tr></thead>
             <tbody>{paged.rows.map((student) => {
               const status = timelyStatusLabel(student);
               const tone = status === "Lulus tepat waktu" || status === "Berpotensi lulus tepat waktu" ? "done" : status === "Belum dinilai" ? "pending" : "failed";
-              return <tr key={student.id}><td><StudentIdentity student={student} /></td><td className="mono">{student.nim}</td><td>Semester {student.semester}</td><td><span className={`completion-badge ${tone}`}>{status}</span></td><td>{thesisLabel(student)}</td><td><button className="row-button min-h-11 min-w-11" aria-label={`Lihat profil ${student.name}`} onClick={() => onSelect(student, "potential")}><Icon name="chevron" size={18} /></button></td></tr>;
+              return <tr key={student.id}><td><StudentIdentity student={student} /></td><td className="mono">{student.nim}</td><td>Semester {status === "Lulus tepat waktu" && student.semester > 8 ? 8 : student.semester}</td><td><span className={`completion-badge ${tone}`}>{status}</span></td><td>{thesisLabel(student)}</td><td><button className="row-button min-h-11 min-w-11" aria-label={`Lihat profil ${student.name}`} onClick={() => onSelect(student, "potential")}><Icon name="chevron" size={18} /></button></td></tr>;
             })}</tbody>
           </table></div>
           {paged.controls}
