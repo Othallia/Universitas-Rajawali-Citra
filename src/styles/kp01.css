@@ -1,0 +1,14 @@
+
+
+@media (max-width: 1150px) {
+  .kp01-route .potential-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kp01-route .potential-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kp01-route .completion-criteria { margin-top: 16px; padding: 14px 17px; display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; border: 1px solid #dbe7f8; border-radius: 12px; background: #f5f9ff; }
+.kp01-route .completion-criteria.academic-criteria { grid-template-columns: repeat(4,1fr); }
+.kp01-route .completion-criteria.transcript-criteria { margin-top: 17px; }
+.kp01-route .completion-criteria > div { display: flex; align-items: center; gap: 10px; }
+.kp01-route .completion-criteria > div > b { width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; color: var(--blue); background: white; box-shadow: 0 2px 8px rgba(39,91,170,.08); font-size: 9px; }
+.kp01-route .completion-criteria span,.kp01-route .completion-criteria strong,.kp01-route .completion-criteria small { display: block; }
+.kp01-route .completion-criteria strong { color: #3e506a; font: 700 9px "Plus Jakarta Sans"; }
+.kp01-route .completion-criteria small { margin-top: 2px; color: #7e8ba0; font-size: 7px; line-height: 1.4; }

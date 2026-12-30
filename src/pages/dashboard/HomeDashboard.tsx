@@ -28,7 +28,6 @@ function HomeDashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
             </button>
           ))}
         </section>
-        <section className="monitor-note"><span><Icon name="briefcase" size={19} /></span><div><b>Mode monitoring</b><p>Seluruh informasi pada sistem ini bersifat baca-saja dan digunakan sebagai dasar evaluasi program studi.</p></div></section>
       </main>
     </>
   );

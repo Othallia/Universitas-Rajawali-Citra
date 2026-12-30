@@ -30,7 +30,7 @@ export type Alumni = {
   nim: string;
   gender: "Laki-laki" | "Perempuan";
   graduation: string;
-  status: "Bekerja" | "S2" | "Bekerja dan S2" | "Tidak bekerja dan tidak S2" | "";
+  status: "Bekerja" | "Study S2" | "Bekerja dan Study S2" | "Belum bekerja dan belum Study S2" | "";
   phone: string;
   email: string;
   color: string;
@@ -173,7 +173,7 @@ const alumniSeed: Alumni[] = ([
     initials: "RA",
     nim: "2020110038",
     graduation: "Oktober 2024",
-    status: "Bekerja dan S2",
+    status: "Bekerja dan Study S2",
     phone: "0813 8821 2304",
     email: "rizky.aditya@alumni.urc.ac.id",
     company: "PT Solusi Data Indonesia",
@@ -194,7 +194,7 @@ const alumniSeed: Alumni[] = ([
     initials: "AR",
     nim: "2020110051",
     graduation: "April 2024",
-    status: "S2",
+    status: "Study S2",
     phone: "0857 9210 4566",
     email: "aulia.rahman@alumni.urc.ac.id",
     university: "Universitas Gadjah Mada",
@@ -255,7 +255,7 @@ const alumniSeed: Alumni[] = ([
     initials: "PM",
     nim: "2020110071",
     graduation: "April 2024",
-    status: "Bekerja dan S2",
+    status: "Bekerja dan Study S2",
     phone: "0813 4402 8911",
     email: "putri.maharani@alumni.urc.ac.id",
     company: "PT Solusi Data Indonesia",
@@ -294,7 +294,7 @@ const alumniSeed: Alumni[] = ([
     initials: "SA",
     nim: "2019110047",
     graduation: "April 2023",
-    status: "S2",
+    status: "Study S2",
     phone: "0851 9023 6741",
     email: "sarah.anindita@alumni.urc.ac.id",
     university: "Universitas Airlangga",
@@ -337,7 +337,7 @@ const alumniSeed: Alumni[] = ([
     initials: "AZ",
     nim: "2019110079",
     graduation: "April 2023",
-    status: "Bekerja dan S2",
+    status: "Bekerja dan Study S2",
     phone: "0856 6109 2244",
     email: "alifia.zahra@alumni.urc.ac.id",
     company: "Kantor Akuntan Publik Pratama",
@@ -358,14 +358,26 @@ const alumniSeed: Alumni[] = ([
 });
 
 const industries = ["Teknologi Informasi", "Perbankan", "Telekomunikasi", "Industri Kreatif", "Pendidikan", "Kesehatan", "Logistik", "Perdagangan"];
+const workplaces = [
+  { name: "PT Bank Nusantara Digital", location: "Jakarta", field: "Perbankan" },
+  { name: "PT Telkom Indonesia", location: "Bandung", field: "Telekomunikasi" },
+  { name: "Gojek Tokopedia (GoTo)", location: "Jakarta", field: "Teknologi Informasi" },
+  { name: "PT Bank Rakyat Indonesia", location: "Jakarta", field: "Perbankan" },
+  { name: "PT Astra International", location: "Jakarta", field: "Industri Kreatif" },
+  { name: "PT Wijaya Karya", location: "Jakarta", field: "Konstruksi" },
+  { name: "PT Indofood CBP Sukses Makmur", location: "Jakarta", field: "Manufaktur" },
+  { name: "PT Garuda Indonesia", location: "Jakarta", field: "Transportasi" },
+];
 export const alumniData: Alumni[] = alumniRecords.map((record, index) => {
   const isEntrepreneur = record.status === "Wirausaha";
   const isStudy = record.status === "Studi lanjut";
   const isStudyAndWorking = isStudy && index % 3 === 0;
   const isWorker = record.status === "Bekerja" || isEntrepreneur || isStudyAndWorking;
+  const salarySamples = [4200000, 4800000, 5200000, 5500000, 6200000, 6800000, 7200000, 8500000, 11000000];
   const cohort = Number(record.cohort);
   const graduationYear = Math.min(cohort + 4 + Math.floor((index % 12) / 4), 2026);
-  const graduationPeriod = index % 2 === 0 ? "April" : "Oktober";
+  const graduationPeriods = ["Januari", "Juni", "Oktober"];
+  const graduationPeriod = graduationPeriods[index % graduationPeriods.length];
   const industry = industries[index % industries.length];
   return {
     id: index + 1,
@@ -375,18 +387,18 @@ export const alumniData: Alumni[] = alumniRecords.map((record, index) => {
     gender: record.gender,
     graduation: `${graduationPeriod} ${graduationYear}`,
     status: isStudy
-      ? isWorker ? "Bekerja dan S2" : "S2"
-      : isWorker ? "Bekerja" : record.status === "Belum bekerja" ? "Tidak bekerja dan tidak S2" : "",
+      ? isWorker ? "Bekerja dan Study S2" : "Study S2"
+      : isWorker ? "Bekerja" : record.status === "Belum bekerja" ? "Belum bekerja dan belum Study S2" : "",
     phone: record.phone,
     email: record.email,
     color: ["#DDE9FF", "#D8F3EA", "#FDEBCF", "#F2E3FA", "#FFE2DC"][index % 5],
     ...(isWorker ? {
-      company: isEntrepreneur ? "Usaha Mandiri" : `Institusi Alumni ${index + 1}`,
-      field: isEntrepreneur ? "Wirausaha" : industry,
+      company: isEntrepreneur ? "Usaha Mandiri" : workplaces[(index * 5) % workplaces.length].name,
+      field: isEntrepreneur ? "Wirausaha" : workplaces[(index * 5) % workplaces.length].field,
       scope: isEntrepreneur ? "Lokal" : "Nasional",
       role: isEntrepreneur ? "Pemilik Usaha" : "Profesional",
       jobType: isEntrepreneur ? "Wirausaha" : "Karyawan",
-      salary: `Rp ${5000000 + (index % 6) * 1000000}`,
+      salary: `Rp ${salarySamples[index % salarySamples.length]}`,
       jobWait: `${index % 9} bulan`,
     } : {}),
     ...(isStudy ? {
@@ -403,6 +415,14 @@ const workplaceLocations: Record<string, string> = {
   "Rajawali Creative Studio": "Cirebon",
   "PT Cakrawala Niaga Utama": "Jakarta",
   "Kantor Akuntan Publik Pratama": "Bandung",
+  "PT Telkom Indonesia": "Bandung",
+  "Gojek Tokopedia (GoTo)": "Jakarta",
+  "PT Bank Rakyat Indonesia": "Jakarta",
+  "PT Astra International": "Jakarta",
+  "PT Wijaya Karya": "Jakarta",
+  "PT Indofood CBP Sukses Makmur": "Jakarta",
+  "PT Garuda Indonesia": "Jakarta",
+  "Usaha Mandiri": "Indonesia",
 };
 
 export const groupWorkplaces = (records: Alumni[]) => Object.values(records.reduce<Record<string, { name: string; location: string; fields: string[]; alumni: Alumni[] }>>((groups, alumni) => {
@@ -559,8 +579,8 @@ export const studentData: Student[] = baseStudentData.map((student) => {
 });
 
 const genderProfileSilhouettes = {
-  "Laki-laki": "/images/male-silhouette.svg",
-  Perempuan: "/images/female-silhouette.svg",
+  "Laki-laki": "/images/male-student.png",
+  Perempuan: "/images/female-student.png",
 } as const;
 
 export function getStudentPhoto(student: Student) {

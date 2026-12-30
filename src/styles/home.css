@@ -1,0 +1,33 @@
+
+
+.home-route .home-page { padding-top: 32px; }
+.home-route .welcome-panel { min-height: 185px; padding: 35px 40px; border-radius: 18px; color: var(--navy-900); background: var(--blue-100); border: 1px solid var(--blue-100); display: flex; align-items: center; justify-content: space-between; overflow: hidden; position: relative; }
+.home-route .welcome-panel::before { content: ""; position: absolute; width: 260px; height: 260px; right: 80px; top: -150px; border: 45px solid rgba(255,255,255,.4); border-radius: 50%; }
+.home-route .welcome-label { display: inline-block; padding: 6px 10px; border-radius: 20px; color: var(--blue); background: rgba(255,255,255,.66); font-size: 9px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.home-route .welcome-panel h2 { margin: 12px 0 8px; font-size: 25px; letter-spacing: -.8px; }
+.home-route .welcome-panel p { max-width: 570px; color: var(--navy-600); font-size: 11px; line-height: 1.6; }
+.home-route .welcome-art { width: 150px; height: 150px; margin-right: 28px; position: relative; z-index: 1; display: grid; place-items: center; }
+.home-route .welcome-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 20px rgba(41,79,139,.18)); }
+.home-route .home-section-head { margin: 35px 2px 17px; display: flex; align-items: end; justify-content: space-between; }
+.home-route .home-section-head span { color: #6c91ca; font-size: 8px; letter-spacing: 1.3px; font-weight: 700; }
+.home-route .home-section-head h2 { margin-top: 5px; font-size: 16px; }
+.home-route .home-section-head > p { color: #929cab; font-size: 8px; }
+.home-route .module-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+.home-route .module-card { min-height: 228px; padding: 23px; text-align: left; border: 1px solid #e2e8f1; border-radius: 15px; background: white; position: relative; transition: .22s; }
+.home-route .module-card.featured { border-color: #b9d1f5; box-shadow: 0 12px 30px rgba(43,91,166,.10); }
+.home-route .module-card.featured::after { content: "AKTIF"; position: absolute; right: 19px; top: 19px; padding: 4px 7px; color: #2561c1; background: #e8f1ff; border-radius: 20px; font-size: 7px; font-weight: 800; letter-spacing: .7px; }
+.home-route .module-card.featured:hover { transform: translateY(-4px); border-color: #75a3e8; box-shadow: 0 18px 38px rgba(43,91,166,.16); }
+.home-route .module-card.disabled { cursor: default; background: #fbfcfe; }
+.home-route .module-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.home-route .module-icon { width: 51px; height: 51px; color: #54708e; background: #edf2f8; border-radius: 13px; display: grid; place-items: center; }
+.home-route .featured .module-icon { color: var(--blue); background: #e6f0ff; }
+.home-route .module-top small { margin-top: 9px; color: #abb3bf; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+.home-route .module-card h3 { margin: 20px 0 8px; max-width: 230px; color: #26364d; font-size: 14px; line-height: 1.35; }
+.home-route .module-card p { max-width: 260px; color: #818c9e; font-size: 9px; line-height: 1.55; }
+.home-route .module-action { position: absolute; left: 23px; bottom: 21px; color: #9aa3b1; font-size: 9px; font-weight: 700; }
+.home-route .featured .module-action { color: #2863c6; }.home-route .module-action span { margin-left: 5px; font-size: 14px; }
+.home-route .monitor-note { margin-top: 21px; display: flex; align-items: center; gap: 11px; padding: 14px 17px; color: #687892; background: #f0f6ff; border: 1px solid #dce9fb; border-radius: 11px; }
+.home-route .monitor-note > span { width: 31px; height: 31px; border-radius: 8px; color: #3c70c4; background: white; display: grid; place-items: center; }
+.home-route .monitor-note b { color: #43536c; font-size: 9px; }.home-route .monitor-note p { margin-top: 2px; font-size: 8px; }
+.home-route .module-card:not(.featured):hover { transform: translateY(-3px); border-color: #c6d7ed; box-shadow: 0 12px 28px rgba(43,91,166,.08); }
+.home-route .module-card:not(.featured) .module-action { color: #627da7; }

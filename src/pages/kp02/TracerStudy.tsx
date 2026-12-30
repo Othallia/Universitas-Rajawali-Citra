@@ -18,18 +18,25 @@ import {
 } from "../../shared";
 
 const alumniCohorts = [...new Set(alumniData.map((a) => a.nim.slice(0, 4)))].sort().reverse();
-const alumniPeriods = [...new Set(alumniData.map((a) => a.graduation))].sort((a, b) => parseIdDate(`1 ${b}`).getTime() - parseIdDate(`1 ${a}`).getTime());
-const missingAlumniStatus = "Belum ada data pekerjaan maupun S2";
-const alumniStatuses = ["Bekerja", "S2", "Bekerja dan S2", "Tidak bekerja dan tidak S2", missingAlumniStatus]
+const alumniPeriods = ["Januari", "Juni", "Oktober"];
+const missingAlumniStatus = "Belum ada data pekerjaan maupun Study S2";
+const alumniStatuses = ["Bekerja", "Study S2", "Bekerja dan Study S2", "Belum bekerja dan belum Study S2", missingAlumniStatus]
   .filter((status) => alumniData.some((alumni) => (alumni.status || missingAlumniStatus) === status));
 const alumniStatusLabel = (a: Alumni) => a.status || missingAlumniStatus;
+const currencyFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const formatCurrency = (value?: string) => value ? currencyFormatter.format(parseNumber(value)) : "—";
 
 function useAlumniScope() {
   const [cohort, setCohort] = useState("");
   const [period, setPeriod] = useState("");
   return {
     key: `${cohort}/${period}`,
-    records: alumniData.filter((a) => (!cohort || a.nim.startsWith(cohort)) && (!period || a.graduation === period)),
+    records: alumniData.filter((a) => (!cohort || a.nim.startsWith(cohort)) && (!period || a.graduation.split(" ")[0] === period)),
     reset: () => {
       setCohort("");
       setPeriod("");
@@ -66,8 +73,13 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const workers = selected.filter((alumni) => alumni.company);
   const students = selected.filter((alumni) => alumni.university);
   const salaryData = workers.filter((alumni) => alumni.salary);
-  const average = (values: number[]) => values.length ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1).replace(".", ",") : "—";
-  const studyWait = average(students.map((alumni) => parseNumber(alumni.studyWait)));
+  const studyWaitValues = students
+    .map((alumni) => parseNumber(alumni.studyWait))
+    .filter((value) => value > 0);
+  const average = (values: number[]) => values.length
+    ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1).replace(".", ",")
+    : "—";
+  const studyWait = average(studyWaitValues);
   const fieldCounts = Object.entries(workers.reduce<Record<string, number>>((counts, alumni) => ({ ...counts, [alumni.field!]: (counts[alumni.field!] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
   const fields = fieldCounts.map(([label, value]) => [label, value, percentOf(value, workers.length)] as const);
   const jobSegments = [
@@ -76,12 +88,14 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
     { label: "Belum ada data pekerjaan", value: total - workers.length, color: "#b8c4d6" },
   ];
   const studySegments = [
-    { label: "Menempuh S2", value: students.length, color: "#e9b351" },
-    { label: "Belum ada data S2", value: total - students.length, color: "#b8c4d6" },
+    { label: "Menempuh Study S2", value: students.length, color: "#e9b351" },
+    { label: "Belum ada data Study S2", value: total - students.length, color: "#b8c4d6" },
   ];
-  const salaryRanges: [string, number, number][] = [["Di bawah Rp3 juta", 0, 3e6], ["Rp3–<5 juta", 3e6, 5e6], ["Rp5–<7 juta", 5e6, 7e6], ["Rp7–10 juta", 7e6, 1e7 + 1], ["Di atas Rp10 juta", 1e7 + 1, Infinity]];
+  const salaryRanges: [string, number, number][] = [["Di bawah Rp3 juta", 0, 3e6], ["Rp3–5 juta", 3e6, 5e6 + 1], ["Rp5–<7 juta", 5e6 + 1, 7e6], ["Rp7–10 juta", 7e6, 1e7 + 1], ["Di atas Rp10 juta", 1e7 + 1, Infinity]];
   const salaries = salaryRanges.map(([label, min, max]) => [label, salaryData.filter((a) => { const value = parseNumber(a.salary); return value >= min && value < max; }).length] as const);
   const topSalary = Math.max(4, ...salaries.map(([, value]) => value));
+  const salaryAxisMax = Math.max(10, Math.ceil(topSalary / 10) * 10);
+  const salaryTicks = [0, salaryAxisMax * .25, salaryAxisMax * .5, salaryAxisMax * .75, salaryAxisMax];
   return (
     <>
       <Header title="Tracer Study" subtitle="Ringkasan pekerjaan dan studi lanjut alumni" />
@@ -91,14 +105,19 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
           <div className="filter-heading"><span className="filter-icon"><Icon name="calendar" /></span><div><b>Filter data</b><small>Sesuaikan periode data yang ditampilkan</small></div></div>
           <div className="filter-controls">
             {scope.controls}
+            {scope.key !== "/" && (
+              <button type="button" className="reset-button tracer-filter-reset" onClick={scope.reset}>
+                Reset Filter
+              </button>
+            )}
           </div>
         </section>
         <section className="tracer-metrics">
           <MetricCard icon="users" label="Total alumni terdata" value={`${total}`} note="Responden tracer study" tone="blue-tone" />
           <MetricCard icon="briefcase" label="Sudah bekerja" value={`${workers.length}`} note="Termasuk alumni yang juga S2" tone="cyan-tone" />
-          <MetricCard icon="graduation" label="Melanjutkan S2" value={`${students.length}`} note="Termasuk alumni yang juga bekerja" tone="gold-tone" />
+          <MetricCard icon="graduation" label="Melanjutkan Study S2" value={`${students.length}`} note="Termasuk alumni yang juga bekerja" tone="gold-tone" />
           <MetricCard icon="users" label="Belum mengisi tracer" value={`${selected.filter((alumni) => !alumni.status).length}`} note="Alumni yang belum mengisi status tracer" tone="blue-tone" />
-          <MetricCard icon="clock" label="Masa tunggu S2" value={studyWait} suffix="bulan" note={`Rata-rata dari ${students.length} alumni yang menempuh S2`} tone="gold-tone" />
+          <MetricCard icon="clock" label="Rata-rata masa tunggu Study S2" value={studyWait} suffix="bulan" note={`Rata-rata dari ${studyWaitValues.length} alumni dengan data masa tunggu Study S2`} tone="gold-tone" />
         </section>
         <section className="tracer-chart-grid">
           <article className="panel field-chart">
@@ -112,12 +131,25 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <DonutChart total={total} segments={jobSegments} />
           </article>
           <article className="panel">
-            <div className="panel-head"><div><h3>Status Studi Lanjut Alumni</h3><p>Alumni yang tercatat menempuh studi lanjut S2. Dasar: {total} alumni terdata.</p></div></div>
+            <div className="panel-head"><div><h3>Status Studi Lanjut Alumni</h3><p>Alumni yang tercatat menempuh Study S2. Dasar: {total} alumni terdata.</p></div></div>
             <DonutChart total={total} segments={studySegments} />
           </article>
           <article className="panel salary-panel">
             <div className="panel-head"><div><h3>Sebaran gaji pertama</h3><p>Jumlah alumni pada setiap rentang gaji pertama, hanya dari {salaryData.length} alumni yang mengisi nominal gaji.</p></div><span className="panel-badge">Rupiah per bulan</span></div>
-            <div className="horizontal-bars">{salaries.map(([label, value]) => <div className="salary-bar-row" key={label}><span>{label}</span><div className="bar-track"><i className="bar-primary" style={{ width: `${value / topSalary * 100}%` }} /></div><b>{value} alumni</b></div>)}</div>
+            <div className="salary-chart">
+              <div className="salary-chart-rows">
+                {salaries.map(([label, value]) => (
+                  <div className="salary-bar-row" key={label}>
+                    <span>{label}</span>
+                    <div className="bar-track"><i className="bar-primary" style={{ width: `${value / salaryAxisMax * 100}%` }} /></div>
+                    <b>{value}</b>
+                  </div>
+                ))}
+              </div>
+              <div className="salary-chart-axis" aria-hidden="true">
+                {salaryTicks.map((tick) => <span key={tick}>{Math.round(tick)}</span>)}
+              </div>
+            </div>
           </article>
         </section>
         <div className="explore-heading"><span>DATA PENDUKUNG</span><h2>Informasi Lebih Lanjut</h2></div>
@@ -132,9 +164,9 @@ function Dashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
 
 function StatusBadge({ status }: { status: Alumni["status"] }) {
   if (!status) return <span className="status-badge empty">{missingAlumniStatus}</span>;
-  const badges = status === "Bekerja dan S2"
-    ? [{ label: "Bekerja", tone: "working" }, { label: "S2", tone: "studying" }]
-    : [{ label: status, tone: status === "Bekerja" ? "working" : status === "S2" ? "studying" : "empty" }];
+  const badges = status === "Bekerja dan Study S2"
+    ? [{ label: "Bekerja", tone: "working" }, { label: "Study S2", tone: "studying" }]
+    : [{ label: status, tone: status === "Bekerja" ? "working" : status === "Study S2" ? "studying" : "empty" }];
   return <span className="status-badge-group">{badges.map((badge) => <span key={badge.label} className={`status-badge ${badge.tone}`}><i></i>{badge.label}</span>)}</span>;
 }
 
@@ -163,7 +195,9 @@ function AlumniList({ onSelect, onNavigate }: { onSelect: (a: Alumni) => void; o
             {scope.controls}
             <Filter label="Semua status" value={activeStatus} options={alumniStatuses} onChange={setStatus} />
             <div className="search-box"><Icon name="search" size={18} /><input aria-label="Cari alumni dengan nama atau NIM" placeholder="Cari nama atau NIM..." value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button aria-label="Hapus pencarian" onClick={() => setSearch("")}><Icon name="close" size={16} /></button>}</div>
-            {hasFilters && <button className="alumni-filter-reset" onClick={resetFilters}>Hapus semua filter</button>}
+            <button type="button" className="alumni-filter-reset" onClick={resetFilters} disabled={!hasFilters}>
+              <span aria-hidden="true">↻</span> Reset Filter
+            </button>
           </div>
         </section>
         <section className="panel table-panel">
@@ -217,7 +251,7 @@ function AlumniProfile({ alumni, origin, onNavigate }: { alumni: Alumni; origin:
                 <DetailItem icon="map" label="Lingkup pekerjaan" value={alumni.scope!} />
                 <DetailItem icon="users" label="Jabatan" value={alumni.role!} />
                 <DetailItem icon="briefcase" label="Jenis pekerjaan" value={alumni.jobType!} />
-                <DetailItem icon="money" label="Gaji pertama" value={alumni.salary!} />
+                <DetailItem icon="money" label="Gaji pertama" value={formatCurrency(alumni.salary)} />
                 <DetailItem icon="clock" label="Masa tunggu kerja" value={alumni.jobWait!} />
               </div> : <div className="no-data"><span><Icon name="briefcase" size={25} /></span><b>Belum ada data pekerjaan</b><p>Belum dapat disimpulkan apakah alumni belum bekerja atau belum mengisi tracer study.</p></div>}
           </section>
@@ -225,12 +259,11 @@ function AlumniProfile({ alumni, origin, onNavigate }: { alumni: Alumni; origin:
             <div className="panel-head detail-head"><div className="section-icon gold-tone"><Icon name="graduation" /></div><div><h3>Informasi studi lanjut</h3><p>Riwayat pendidikan magister alumni</p></div></div>
             {hasStudy ? <div className="details-grid study-details">
                 <DetailItem icon="building" label="Universitas tujuan" value={alumni.university!} />
-                <DetailItem icon="graduation" label="Program studi S2" value={alumni.program!} />
-                <DetailItem icon="clock" label="Masa tunggu S2" value={alumni.studyWait!} />
-              </div> : <div className="no-data"><span><Icon name="graduation" size={25} /></span><b>Belum ada data studi lanjut</b><p>Belum dapat disimpulkan apakah alumni tidak melanjutkan S2 atau belum mengisi tracer study.</p></div>}
+                <DetailItem icon="graduation" label="Program Study S2" value={alumni.program!} />
+                <DetailItem icon="clock" label="Masa tunggu Study S2" value={alumni.studyWait!} />
+              </div> : <div className="no-data"><span><Icon name="graduation" size={25} /></span><b>Belum ada data studi lanjut</b><p>Belum dapat disimpulkan apakah alumni tidak melanjutkan Study S2 atau belum mengisi tracer study.</p></div>}
           </section>
         </div>
-        <section className="insight-callout"><div className="bulb">i</div><div><b>Informasi monitoring</b><p>Respons tracer pada profil ini adalah contoh simulasi, bukan data alumni terkini.</p></div></section>
       </main>
     </>
   );
@@ -239,11 +272,25 @@ function AlumniProfile({ alumni, origin, onNavigate }: { alumni: Alumni; origin:
 function Workplaces({ onNavigate, onSelect }: { onNavigate: (page: Page) => void; onSelect: (alumni: Alumni) => void }) {
   const [search, setSearch] = useState("");
   const [field, setField] = useState("");
+  const [workplaceType, setWorkplaceType] = useState("Semua");
   const [expanded, setExpanded] = useState("");
   const scope = useAlumniScope();
-  const records = scope.records.filter((a) => a.company && (!field || field === a.field) && `${a.company} ${a.name} ${a.nim}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const workerRecords = scope.records.filter((alumni) => Boolean(alumni.company));
+  const records = workerRecords.filter((a) => {
+    const typeMatches = workplaceType === "Semua"
+      || (workplaceType === "Perusahaan" && a.jobType !== "Wirausaha")
+      || (workplaceType === "Wirausaha" && a.jobType === "Wirausaha");
+    return typeMatches && (!field || field === a.field) && `${a.company} ${a.name} ${a.nim}`.toLowerCase().includes(search.trim().toLowerCase());
+  });
   const filtered = groupWorkplaces(records).sort((a, b) => b.alumni.length - a.alumni.length || a.name.localeCompare(b.name));
-  const paged = usePagination(filtered, `${scope.key}/${field}/${search}`, 10);
+  const paged = usePagination(filtered, `${scope.key}/${workplaceType}/${field}/${search}`, 10);
+  const hasFilters = Boolean(scope.key !== "/" || workplaceType !== "Semua" || field || search.trim());
+  const resetFilters = () => {
+    scope.reset();
+    setWorkplaceType("Semua");
+    setField("");
+    setSearch("");
+  };
   return (
     <>
       <Header title="Daftar Tempat Kerja" subtitle="Persebaran institusi tempat alumni membangun karier" />
@@ -255,17 +302,24 @@ function Workplaces({ onNavigate, onSelect }: { onNavigate: (page: Page) => void
           <MetricCard icon="chart" label="Bidang terpopuler" value={filtered.flatMap((w) => w.fields)[0] ?? "—"} note="Bidang paling sering muncul" tone="gold-tone" />
           <MetricCard icon="briefcase" label="Alumni wirausaha" value={`${records.filter((a) => a.jobType === "Wirausaha").length}`} note="Bekerja secara mandiri" tone="blue-tone" />
         </section>
-        <section className="filter-bar">
-          <div className="filter-heading"><span className="filter-icon"><Icon name="calendar" /></span><div><b>Filter data</b><small>Sesuaikan angkatan, periode lulus, dan bidang kerja</small></div></div>
-          <div className="filter-controls">
+        <section className="workplace-filter-panel">
+          <div className="workplace-type-tabs" role="tablist" aria-label="Jenis tempat kerja">
+            {["Semua", "Perusahaan", "Wirausaha"].map((type) => (
+              <button key={type} type="button" role="tab" aria-selected={workplaceType === type} className={workplaceType === type ? "active" : ""} onClick={() => setWorkplaceType(type)}>{type}</button>
+            ))}
+          </div>
+          <div className="workplace-filter-controls">
+            <div className="search-box"><Icon name="search" size={18} /><input aria-label="Cari institusi, nama alumni, atau NIM" placeholder="Cari institusi / alumni" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
             {scope.controls}
             <Filter label="Semua bidang kerja" value={field} options={[...new Set(alumniData.flatMap((a) => a.field ? [a.field] : []))].sort()} onChange={setField} />
-            <div className="search-box"><Icon name="search" size={18} /><input aria-label="Cari institusi, nama alumni, atau NIM" placeholder="Cari institusi atau alumni..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+            <button type="button" className="alumni-filter-reset" onClick={resetFilters} disabled={!hasFilters}>
+              <span aria-hidden="true">↻</span> Reset Filter
+            </button>
           </div>
         </section>
         <section className="panel table-panel">
           <div className="table-toolbar"><div><h2>Tempat kerja dengan alumni terbanyak</h2><p>Diurutkan dari jumlah alumni terbanyak untuk melihat konsentrasi penyerapan dan peluang relasi institusi.</p></div></div>
-          <div className="table-scroll"><table><thead><tr><th>Institusi</th><th>Bidang kerja</th><th>Jumlah alumni</th></tr></thead><tbody>
+          <div className="table-scroll"><table className="workplace-table"><thead><tr><th>Institusi</th><th>Lokasi</th><th>Bidang kerja</th><th>Jumlah alumni</th></tr></thead><tbody>
             {paged.rows.map((w) => {
               const open = expanded === w.name;
               return <WorkplaceRows key={w.name} workplace={w} open={open} onToggle={() => setExpanded(open ? "" : w.name)} onSelect={onSelect} />;
@@ -279,8 +333,40 @@ function Workplaces({ onNavigate, onSelect }: { onNavigate: (page: Page) => void
 }
 
 function WorkplaceRows({ workplace: w, open, onToggle, onSelect }: { workplace: ReturnType<typeof groupWorkplaces>[number]; open: boolean; onToggle: () => void; onSelect: (a: Alumni) => void }) {
-  return <><tr><td><button className="min-h-11 text-left font-semibold text-blue-800" aria-expanded={open} onClick={onToggle}>{open ? "▾" : "▸"} {w.name}</button></td><td>{w.fields.join(", ")}</td><td>{w.alumni.length}</td></tr>
-    {open && <tr><td colSpan={3}><ul className="grid gap-2">{w.alumni.map((a) => <li key={a.id}><button className="min-h-11 text-left text-blue-800" onClick={() => onSelect(a)}><strong>{a.name}</strong> · {a.nim} · {a.role} · Angkatan {a.nim.slice(0, 4)} →</button></li>)}</ul></td></tr>}</>;
+  return (
+    <>
+      <tr className={`workplace-row ${open ? "open" : ""}`}>
+        <td>
+          <button className="workplace-toggle" aria-expanded={open} onClick={onToggle}>
+            <span className="workplace-chevron">{open ? "⌄" : "›"}</span>
+            <strong>{w.name}</strong>
+          </button>
+        </td>
+        <td>{w.location}</td>
+        <td>{w.fields.join(", ")}</td>
+        <td><span className="workplace-count">{w.alumni.length} alumni</span></td>
+      </tr>
+      {open && (
+        <tr className="workplace-detail-row">
+          <td colSpan={4}>
+            <div className="workplace-alumni-list">
+              {w.alumni.map((a) => (
+                <button key={a.id} type="button" onClick={() => onSelect(a)}>
+                  <span className="workplace-alumni-avatar" style={{ background: a.color }}>{a.initials}</span>
+                  <span className="workplace-alumni-copy">
+                    <strong>{a.name}</strong>
+                    <small>{a.nim} · Angkatan {a.nim.slice(0, 4)}</small>
+                  </span>
+                  <span className="workplace-alumni-role">{a.role}</span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              ))}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
 }
 
 export { Dashboard, AlumniList, AlumniProfile, Workplaces };
