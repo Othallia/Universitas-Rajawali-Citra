@@ -20,6 +20,8 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
   const tone = origin === "potential"
     ? monitoring?.startsWith("Lulus") || monitoring?.startsWith("Berpotensi lulus") ? "done" : "pending"
     : monitoring?.includes("tidak") || monitoring?.startsWith("Tidak") ? "failed" : monitoring?.startsWith("Belum") ? "pending" : "done";
+  const urgency = student.urgency ?? "neutral";
+  const urgencyLabel = { danger: "TINGGI", warning: "SEDANG", neutral: "NORMAL" }[urgency];
   return (
     <>
       <Header title="Profil Mahasiswa" subtitle="Informasi akademik dan progres studi mahasiswa" />
@@ -27,8 +29,24 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
         <PageNavigation items={[{ label: "Dashboard", onClick: () => onNavigate("home") }, { label: originLabel, onClick: () => onNavigate(origin) }, { label: student.name }]} backLabel={`Kembali ke ${originLabel}`} onBack={() => onNavigate(origin)} />
         <section className="profile-hero panel student-profile-hero">
           <ProfilePhoto key={student.id} url={getStudentPhoto(student)} initials={student.initials} color={student.color} />
-          <div className="profile-main min-w-0"><div className="profile-title flex-wrap"><h2>{student.name}</h2></div><p>NIM {student.nim} · {student.academicStatus}</p><div className="contact-row flex-wrap break-all"><span><Icon name="phone" size={16} />{student.phone}</span><span><Icon name="mail" size={16} />{student.email}</span></div></div>
-          <div className="student-profile-actions"><span className={`completion-badge ${tone}`}>{monitoring}</span></div>
+          <div className="student-profile-main">
+            <h2>{student.name}</h2>
+            <div className="student-profile-info-row">
+              <span>{student.nim}</span>
+              <span>{student.gender}</span>
+              <span>{student.phone}</span>
+            </div>
+            <div className="student-profile-info-row">
+              <span>{student.email}</span>
+              <span>Dosen DPA: {student.dpa}</span>
+            </div>
+          </div>
+          <div className="student-profile-actions">
+            <span className={`student-profile-urgency ${urgency}`}>
+              URGENSI: {urgencyLabel}
+            </span>
+            <span className={`completion-badge ${tone}`}>{monitoring}</span>
+          </div>
         </section>
         {origin === "completion" && <CompletionProfileDetails student={student} />}
         {origin === "potential" && <section className="student-profile-layout">
@@ -93,8 +111,7 @@ function AttendancePage({ student, onNavigate }: { student: Student; onNavigate:
 
 function GuidancePage({ student, onNavigate }: { student: Student; onNavigate: (page: Page) => void }) {
   const thesis = getThesisInfo(student);
-  const dates = thesis?.dates ?? [];
-  const total = dates.length;
+  const total = student.guidanceTotal ?? 0;
   return (
     <>
       <Header title="History Bimbingan" subtitle={`Riwayat konsultasi tugas akhir · ${student.name}`} />

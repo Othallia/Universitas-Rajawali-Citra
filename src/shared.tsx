@@ -558,21 +558,17 @@ export const studentData: Student[] = baseStudentData.map((student) => {
   };
 });
 
-const maleProfilePhotos = ["/images/profile-man.png", "/images/profile-man-2.png", "/images/profile-man-3.png", "/images/profile-man-4.png", "/images/profile-man-5.png"];
-const femaleProfilePhotos = ["/images/profile-woman.png", "/images/profile-woman-2.png", "/images/profile-woman-3.png", "/images/profile-woman-4.png", "/images/profile-woman-5.png"];
-const studentProfilePhotos = Array.from(
-  { length: 27 },
-  (_, index) => `/images/students/photo-${String(index + 1).padStart(3, "0")}.jpg`,
-);
+const genderProfileSilhouettes = {
+  "Laki-laki": "/images/male-silhouette.svg",
+  Perempuan: "/images/female-silhouette.svg",
+} as const;
 
 export function getStudentPhoto(student: Student) {
-  return studentProfilePhotos[(student.id - 1) % studentProfilePhotos.length];
+  return genderProfileSilhouettes[student.gender];
 }
 
 export function getAlumniPhoto(alumni: Alumni) {
-  if (alumni.name === "Winata Vano") return "/images/winata-vano.png";
-  const photos = alumni.gender === "Perempuan" ? femaleProfilePhotos : maleProfilePhotos;
-  return photos[(alumni.id - 1) % photos.length];
+  return genderProfileSilhouettes[alumni.gender];
 }
 
 
@@ -655,20 +651,67 @@ export function usePagination<T>(rows: T[], filterKey: string, size = 15) {
   const max = Math.max(1, Math.ceil(rows.length / size));
   const page = state.filterKey === filterKey ? Math.min(max, state.page) : 1;
   const start = (page - 1) * size;
+  const pageWindowSize = 4;
+  const firstVisiblePage = Math.min(
+    Math.max(1, page - 1),
+    Math.max(1, max - pageWindowSize + 1),
+  );
+  const visiblePages = Math.min(pageWindowSize, max - firstVisiblePage + 1);
   return {
     rows: rows.slice(start, start + size),
-    controls: <div className="table-footer"><span aria-live="polite">{rows.length ? `${start + 1}–${Math.min(start + size, rows.length)} dari ${rows.length}` : "Tidak ada hasil"}</span><div><button className="min-h-11 min-w-11" aria-label="Halaman sebelumnya" disabled={page <= 1} onClick={() => setState({ filterKey, page: page - 1 })}>‹</button><span>Halaman {page} / {max}</span><button className="min-h-11 min-w-11" aria-label="Halaman berikutnya" disabled={page >= max} onClick={() => setState({ filterKey, page: page + 1 })}>›</button></div></div>,
+    controls: (
+      <div className="table-footer">
+        <span className="pagination-range" aria-live="polite">
+          {rows.length ? `${start + 1}–${Math.min(start + size, rows.length)} dari ${rows.length}` : "Tidak ada hasil"}
+        </span>
+        <div className="pagination-controls">
+          <button
+            type="button"
+            className="pagination-arrow"
+            aria-label="Halaman sebelumnya"
+            disabled={page <= 1}
+            onClick={() => setState({ filterKey, page: page - 1 })}
+          >
+            ‹
+          </button>
+          {Array.from({ length: visiblePages }, (_, index) => {
+            const pageNumber = firstVisiblePage + index;
+            return (
+              <button
+                type="button"
+                key={pageNumber}
+                className={`pagination-number ${pageNumber === page ? "current" : ""}`}
+                aria-label={`Halaman ${pageNumber}`}
+                aria-current={pageNumber === page ? "page" : undefined}
+                onClick={() => setState({ filterKey, page: pageNumber })}
+              >
+                {pageNumber}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className="pagination-arrow"
+            aria-label="Halaman berikutnya"
+            disabled={page >= max}
+            onClick={() => setState({ filterKey, page: page + 1 })}
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    ),
   };
 }
 
 const transcriptSubjects = ["Dasar Pemrograman", "Matematika Diskrit", "Sistem Operasi", "Basis Data", "Jaringan Komputer", "Rekayasa Perangkat Lunak", "Keamanan Informasi", "Analisis Data", "Pemrograman Web", "Interaksi Manusia dan Komputer", "Sistem Terdistribusi", "Manajemen Proyek TI"];
 
 
-export function StudentIdentity({ student }: { student: Student }) {
+export function StudentIdentity({ student, showEmail = true }: { student: Student; showEmail?: boolean }) {
   return (
     <div className="person-cell">
       <span style={{ background: student.color }}>{student.initials}</span>
-      <div><b>{student.name}</b><small>{student.email}</small></div>
+      <div><b>{student.name}</b>{showEmail && <small>{student.email}</small>}</div>
     </div>
   );
 }
@@ -692,14 +735,54 @@ export function TranscriptTable({ student, compact = false }: { student: Student
   return <section className={`panel table-panel transcript-table ${compact ? "profile-transcript" : ""}`}><div className="table-toolbar"><div><h2>Transkrip nilai</h2><p>{courses.length} mata kuliah · {student.sks} SKS tercatat. Nilai E dan nilai kosong tidak dihitung sebagai SKS tercatat.</p></div><Filter label="Semua semester" value={semester} options={[...new Set(courses.map((c) => c.term))]} onChange={setSemester} /></div><div className="table-scroll"><table><thead><tr><th>Kode</th><th>Mata kuliah</th>{!compact && <th>Semester</th>}<th>SKS</th><th>Nilai</th></tr></thead><tbody>{paged.rows.map((c) => <tr key={c.code}><td className="mono">{c.code}</td><td><b>{c.name}</b></td>{!compact && <td>{c.term}</td>}<td>{c.credits}</td><td><span className="grade-badge">{c.grade}</span></td></tr>)}</tbody></table></div>{paged.controls}</section>;
 }
 
-export function GuidanceTable({ student }: { student: Student }) {
+export function GuidanceTable({ student, compact = false }: { student: Student; compact?: boolean }) {
   const dates = getThesisInfo(student)?.dates ?? [];
   const progress = ["Topik disepakati", "Revisi rumusan masalah", "Tinjauan pustaka diperiksa", "Metode penelitian disepakati", "Pengumpulan data ditinjau", "Analisis awal dibahas", "Draf hasil direvisi"];
-  return <div className="table-scroll"><table><caption className="text-left text-sm">Contoh catatan bimbingan (simulasi)</caption><thead><tr><th>Tanggal</th><th>Pembimbing</th><th>Progres bimbingan</th></tr></thead><tbody>{dates.map((date, i) => {
-    const session = dates.length - i - 1;
-    const supervisor = session % 2;
-    return <tr key={`${date}/${i}`}><td>{date}</td><td>Pembimbing {supervisor + 1} · {dpaNames[(student.id + supervisor) % dpaNames.length]}</td><td>{progress[session % progress.length]}</td></tr>;
-  })}</tbody></table>{dates.length === 0 && <p className="p-4">Belum ada riwayat bimbingan.</p>}</div>;
+  const rows = dates.map((date, index) => {
+    const session = dates.length - index - 1;
+    return {
+      date,
+      supervisor: student.dpa,
+      note: progress[session % progress.length],
+    };
+  });
+
+  if (!rows.length) {
+    return <p className="figma-guidance-empty">Belum ada data bimbingan.</p>;
+  }
+
+  if (compact) {
+    return (
+      <div className="figma-guidance-rows">
+        {rows.map((row, index) => (
+          <div className="figma-guidance-row" key={`${row.date}/${index}`}>
+            <span>{row.date}</span>
+            <span>{row.supervisor}</span>
+            <span>{row.note}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Tanggal</th><th>Dosen Pembimbing</th><th>Catatan Progres</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={`${row.date}/${index}`}>
+              <td>{row.date}</td>
+              <td>{row.supervisor}</td>
+              <td>{row.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export function thesisLabel(student: Student) {
