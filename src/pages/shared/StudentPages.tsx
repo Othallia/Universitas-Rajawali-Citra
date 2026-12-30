@@ -19,11 +19,9 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
   const monitoring = origin === "potential" ? student.timelyStatus : student.completionStatus;
   const displayMonitoring = monitoring === "Belum dapat diproyeksikan" ? "Belum dinilai" : monitoring;
   const isTimelyGraduateView = origin === "potential" && student.timelyStatus === "Lulus tepat waktu";
-  const isGraduatedInKp01 = origin === "potential" && (student.timelyStatus === "Lulus tepat waktu" || student.timelyStatus === "Tidak lulus tepat waktu");
+  const isGraduatedInKp01 = origin === "potential" && student.timelyStatus === "Lulus tepat waktu";
   const displayAcademicStatus = origin === "potential"
-    ? isGraduatedInKp01
-      ? "Alumni"
-      : student.academicStatus !== "Alumni" ? "Aktif" : student.academicStatus
+    ? isGraduatedInKp01 ? "Alumni" : "Aktif"
     : student.academicStatus;
   const displaySemester = isTimelyGraduateView && student.semester > 8 ? 8 : student.semester;
   const displayStudyDuration = isTimelyGraduateView && student.semester > 8 ? "48 bulan · 4 tahun" : student.studyDuration;

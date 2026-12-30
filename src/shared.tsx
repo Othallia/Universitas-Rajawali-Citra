@@ -493,7 +493,11 @@ const createBaseStudentData = (records: StudentRecord[]): Student[] => records.m
 const baseStudentData = createBaseStudentData(studentRecords);
 const kp01BaseStudentData = createBaseStudentData(rawStudentRecords);
 
-const deriveStudentData = (baseData: Student[], shouldRequireThesis: (student: Student) => boolean = () => true): Student[] => baseData.map((student): Student => {
+const deriveStudentData = (
+  baseData: Student[],
+  shouldRequireThesis: (student: Student) => boolean = () => true,
+  isTimelyGraduateCandidate: (student: Student, onTrack: boolean, hasEnoughData: boolean) => boolean = () => false,
+): Student[] => baseData.map((student): Student => {
   const unfinishedCourses = student.unfinishedCourses ?? (student.academicStatus === "Aktif" && student.id % 6 === 0 ? 1 : 0);
   const eCredits = student.eCredits ?? (student.academicStatus === "Aktif" && student.id % 7 === 0 ? 3 : 0);
   const dCredits = student.dCredits ?? (student.sks >= 24 && student.id % 5 === 0 ? 24 : student.id % 3 === 0 ? 6 : 0);
@@ -530,19 +534,13 @@ const deriveStudentData = (baseData: Student[], shouldRequireThesis: (student: S
   const sksReachable = remainingSks <= remainingSemesters * 24;
   const studyYears = student.semester / 2;
   const completedStudyYears = graduationYears ?? studyYears;
-  const isTimelyGraduateCandidate = student.cohort === "2022"
-    && student.academicStatus === "Aktif"
-    && student.sks >= 144
-    && Boolean(student.thesisTitle)
-    && onTrack
-    && hasEnoughData;
   const timelyStatus = student.academicStatus === "Alumni"
     ? graduationYears! <= 4
       ? "Lulus tepat waktu"
       : "Tidak lulus tepat waktu"
     : student.semester <= 5
       ? "Belum dapat diproyeksikan"
-      : isTimelyGraduateCandidate
+      : isTimelyGraduateCandidate(student, onTrack, hasEnoughData)
         ? "Lulus tepat waktu"
         : student.semester <= 8
           ? monitoringStatus === "Aman" || monitoringStatus === "On track"
@@ -594,7 +592,16 @@ const deriveStudentData = (baseData: Student[], shouldRequireThesis: (student: S
 });
 
 export const studentData = deriveStudentData(baseStudentData);
-export const kp01StudentData = deriveStudentData(kp01BaseStudentData, (student) => student.semester >= 7 || student.sks >= 110);
+export const kp01StudentData = deriveStudentData(
+  kp01BaseStudentData,
+  (student) => student.semester >= 7 || student.sks >= 110,
+  (student, onTrack, hasEnoughData) => student.cohort === "2022"
+    && student.academicStatus === "Aktif"
+    && student.sks >= 144
+    && Boolean(student.thesisTitle)
+    && onTrack
+    && hasEnoughData,
+);
 
 const genderProfileSilhouettes = {
   "Laki-laki": "/images/male-student.png",
