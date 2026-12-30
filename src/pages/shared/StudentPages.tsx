@@ -23,6 +23,9 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
   const displayAcademicStatus = origin === "potential"
     ? isGraduatedInKp01 ? "Alumni" : "Aktif"
     : student.academicStatus;
+  const showMonitoringReasons = origin === "potential"
+    && (student.onTrack === false || student.monitoringStatus === "Berisiko")
+    && Boolean(student.monitoringReasons?.length);
   const displaySemester = isTimelyGraduateView && student.semester > 8 ? 8 : student.semester;
   const displayStudyDuration = isTimelyGraduateView && student.semester > 8 ? "48 bulan · 4 tahun" : student.studyDuration;
   const tone = origin === "potential"
@@ -81,6 +84,10 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
                 <div><small>{displayAcademicStatus === "Alumni" ? "Masa studi saat lulus" : "Masa studi saat ini"}</small><b>{displayStudyDuration}</b></div>
                 <div><small>Status monitoring akademik</small><b>{student.monitoringStatus}</b></div>
               </div>
+              {showMonitoringReasons && <div className="kp01-monitoring-reasons">
+                <h4>Alasan belum on track / faktor risiko</h4>
+                <ul>{student.monitoringReasons?.map((reason, index) => <li key={`${student.id}-${index}`}>{reason}</li>)}</ul>
+              </div>}
             </article>
             {showThesis && <section className="panel thesis-card">
               <div className="panel-head detail-head"><div className="section-icon gold-tone"><Icon name="briefcase" /></div><div><h3>Tugas Akhir</h3><p>Progres penyelesaian skripsi mahasiswa</p></div></div>
