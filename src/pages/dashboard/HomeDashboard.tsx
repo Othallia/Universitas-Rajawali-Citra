@@ -21,7 +21,7 @@ function HomeDashboard({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <div className="home-section-head"><div><span>MODUL MONITORING</span><h2>Pilih Kebutuhan Monitoring</h2><p>Monitoring dipisahkan menjadi kelulusan tepat waktu, tracer study, dan ketuntasan studi.</p></div></div>
         <section className="module-grid">
           {menus.map((menu) => (
-            <button key={menu.code} className={`module-card ${menu.page === "tracer" ? "featured" : ""}`} onClick={() => onNavigate(menu.page)}>
+            <button key={menu.code} className="module-card" onClick={() => onNavigate(menu.page)}>
               <div className="module-top"><span className="module-icon"><Icon name={menu.icon} size={27} /></span><small>{menu.code}</small></div>
               <h3>{menu.title}</h3><p>{menu.description}</p>
               <div className="module-action">Buka monitoring <span>→</span></div>

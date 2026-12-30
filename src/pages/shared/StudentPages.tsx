@@ -27,7 +27,7 @@ function StudentProfile({ student, origin, onNavigate }: { student: Student; ori
       <Header title="Profil Mahasiswa" subtitle="Informasi akademik dan progres studi mahasiswa" />
       <main className="page-content">
         <PageNavigation items={[{ label: "Dashboard", onClick: () => onNavigate("home") }, { label: originLabel, onClick: () => onNavigate(origin) }, { label: student.name }]} backLabel={`Kembali ke ${originLabel}`} onBack={() => onNavigate(origin)} />
-        <section className="profile-hero panel student-profile-hero">
+        <section className={`profile-hero panel student-profile-hero ${origin === "completion" ? "kp03-student-profile-hero" : ""}`}>
           <ProfilePhoto key={student.id} url={getStudentPhoto(student)} initials={student.initials} color={student.color} />
           <div className="student-profile-main">
             <h2>{student.name}</h2>

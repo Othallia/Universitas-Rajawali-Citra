@@ -425,7 +425,7 @@ function CompletionProfileDetails({ student }: { student: Student }) {
 
   return (
     <>
-      <section className="completion-profile-metrics figma-profile-metrics">
+      <section className="completion-profile-metrics figma-profile-metrics kp03-profile-metrics">
         <article>
           <small>Masa studi</small>
           <b>{formatMonths(student.semester * 6)}</b>
@@ -467,7 +467,7 @@ function CompletionProfileDetails({ student }: { student: Student }) {
         </article>
       </section>
 
-      <section className="completion-profile-layout figma-profile-layout">
+      <section className="completion-profile-layout figma-profile-layout kp03-profile-layout">
         <TranscriptTable key={student.id} student={student} compact />
 
         <section className="panel thesis-card figma-thesis-card">
